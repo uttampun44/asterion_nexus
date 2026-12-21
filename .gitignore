@@ -9,5 +9,5 @@ asterion_frontend/public/
 asterion_backend/node_modules/
 asterion_backend/.env
 asterion_backend/storage/
-asterion_backend/public/
 asterion_backend/vendor/
+asterion_backend/public/build/
