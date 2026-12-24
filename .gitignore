@@ -4,6 +4,7 @@ asterion_frontend/.env
 asterion_frontend/.env.local
 asterion_frontend/.env.development.local
 asterion_frontend/public/
+asterion_frontend/dist/
 
 # backend
 asterion_backend/node_modules/
