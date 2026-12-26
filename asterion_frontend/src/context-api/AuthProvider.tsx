@@ -3,33 +3,56 @@ import React, { createContext, useContext, useState } from 'react';
 interface AuthContextType {
   isAuthenticated: boolean;
   token: string | null;
-  login: (token: string) => void;
+  user: AuthUser | null;
+  login: (token: string, user: AuthUser) => void;
   logout: () => void;
+}
+
+export interface AuthUser {
+  name: string;
+  role: string | null;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  // Lazy initialiser: the token is available on the very first render
   const [token, setToken] = useState<string | null>(() =>
     localStorage.getItem('token')
   );
+  const [user, setUser] = useState<AuthUser | null>(() => {
+    const name = localStorage.getItem('userName');
+    if (!name) return null;
 
-  // Derived from token, so the two can't get out of sync
+    return {
+      name,
+      role: localStorage.getItem('userRole'),
+    };
+  });
+
   const isAuthenticated = !!token;
 
-  const login = (newToken: string) => {
+  const login = (newToken: string, newUser: AuthUser) => {
     localStorage.setItem('token', newToken);
+    localStorage.setItem('userName', newUser.name);
+    if (newUser.role) {
+      localStorage.setItem('userRole', newUser.role);
+    } else {
+      localStorage.removeItem('userRole');
+    }
     setToken(newToken);
+    setUser(newUser);
   };
 
   const logout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userRole');
     setToken(null);
+    setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, token, login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, token, user, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

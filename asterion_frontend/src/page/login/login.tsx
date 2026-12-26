@@ -24,12 +24,12 @@ type LoginResponse = {
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;
+    roles: string[];
   };
 };
 
 export default function Login() {
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const [loginError, setloginError] = useState<string | null>(null);
   
   const {  login } = useAuth();
   const navigate = useNavigate(); // Import useNavigate from react-router
@@ -41,29 +41,30 @@ export default function Login() {
   const {
     mutate: submitLogin,
     isPending,
-    error,
   } = usePost<LoginForm, LoginResponse>("/api/v1/login");
 
   const onSubmit = (data: LoginForm) => {
     submitLogin(data, {
       onSuccess: (response) => {
-        login(response.token); // Call the login function from AuthProvider to store the token
-       toast.success(`Login successful, ${response.user.name}!`,{
-        style: {
-          borderRadius: '10px',
-          background: '#57C785',
-          color: '#fff',
-        },
-       }); // Show a success toast message
-        navigate("/dashboard", { replace: true }); // Navigate to the dashboard after successful login
+        login(response.token, {
+          name: response.user.name,
+          role: response.user.roles[0] ?? null,
+        });
+        toast.success(`Login successful, ${response.user.name}!`, {
+          style: {
+            borderRadius: '10px',
+            background: '#57C785',
+            color: '#fff',
+          },
+        });
+        navigate("/dashboard", { replace: true });
       },
       onError: (error) => {
         const message =
           isAxiosError(error)
             ? error.response?.data?.message ?? "Login failed"
             : error.message;
-        setloginError(message);
-        toast.error("Login failed", {description: loginError ?? undefined,});
+        toast.error("Login failed", { description: message });
       },
     });
   };

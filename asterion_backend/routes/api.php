@@ -17,5 +17,12 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
            return response()->json(['message' => 'Welcome to the dashboard!']);
            })->name('dashboard');
       Route::post('logout', [AuthController::class, 'logout'])->name('logout');
-   });
+      Route::post('users/{user}/roles', [UserController::class, 'assignRole'])
+         ->middleware('role:admin')
+         ->name('users.roles.assign');
+   
+      // fetch all users
+      Route::get('users', [UserController::class, 'index'])->name('users');
+      
+      });
 });

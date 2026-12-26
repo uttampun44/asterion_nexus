@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
@@ -16,7 +17,15 @@ class UserController extends Controller
      */
     public function index()
     {
-        
+        $users = User::select('id', 'name', 'email')
+            ->with('roles:id,name')
+            ->paginate(5);
+        $roles = Role::all()->pluck('name');
+
+        return response()->json([
+            'users' => $users,
+            'roles' => $roles,
+        ]);
     }
 
     /**
@@ -76,5 +85,25 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         //
+    }
+
+    /**
+     * Assign a role to a user.
+     */
+    public function assignRole(Request $request, User $user)
+    {
+        $request->validate([
+            'role' => ['present', 'nullable', 'string', 'exists:roles,name'],
+        ]);
+
+        $roleName = $request->input('role');
+        $user->syncRoles($roleName === null ? [] : [$roleName]);
+
+        Log::info('User role updated', ['user' => $user, 'role' => $roleName]);
+
+        return response()->json([
+            'message' => 'User role updated successfully',
+            'role' => $roleName,
+        ]);
     }
 }

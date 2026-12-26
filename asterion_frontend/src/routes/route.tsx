@@ -4,6 +4,8 @@ import Login from "@/page/login/login";
 import Signup from "@/page/signup/signup";
 import { createBrowserRouter } from "react-router";
 import ProtectedRoute from "./protectRoutes";
+import Permission from "@/page/permissions/permission";
+import Users from "@/page/users/users";
 
 export const router = createBrowserRouter([
   {
@@ -18,7 +20,9 @@ export const router = createBrowserRouter([
     path: "/dashboard",
     element: <ProtectedRoute />,
     children: [
-      {index: true, element: <Dashboard />}
+      {index: true, element: <Dashboard />},
+      {path: "permissions", element: <Permission /> },
+      {path: "users", element: <Users /> }
     ]
   }
 ]);

@@ -18,18 +18,25 @@ class AuthController extends Controller
 
         $user = User::where('email', $data['email'])->first();
 
-            if (! $user || ! Hash::check($data['password'], $user->password)) {
-                return response()->json(['message' => 'Invalid credentials'], 401);
-            }
+        if (! $user || ! Hash::check($data['password'], $user->password)) {
+            return response()->json(['message' => 'Invalid credentials'], 401);
+        }
 
-            $token = $user->createToken('api-token')->plainTextToken;
+        $token = $user->createToken('api-token')->plainTextToken;
 
-            return response()->json([
-                'token'      => $token,
-                'token_type' => 'Bearer',
-                'user'       => $user,
-            ])->setStatusCode(200);
-            
+        return response()->json([
+            'token' => $token,
+            'token_type' => 'Bearer',
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'email_verified_at' => $user->email_verified_at,
+                'created_at' => $user->created_at,
+                'updated_at' => $user->updated_at,
+                'roles' => $user->getRoleNames()->values(),
+            ],
+        ]);
     }
 
     public function logout(Request $request)
