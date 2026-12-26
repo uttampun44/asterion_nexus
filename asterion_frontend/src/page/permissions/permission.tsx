@@ -8,7 +8,6 @@ import {
   TableRow,
 } from "../../components/ui/table";
 import WorkspaceLayout from "../dashboard/WorkspaceLayout";
-import "./permission.css";
 
 const roles = [
   "Admin",
@@ -140,32 +139,60 @@ export default function Permission() {
       title="Role permissions"
       description="Choose what each role can do. Users receive these through their assigned role."
     >
-        <div className="permission-notice" role="note">
+        <div
+          className="mb-[15px] rounded-md bg-[#fff1dc] px-[15px] py-[13px] text-xs leading-[1.5] text-[#435450]"
+          role="note"
+        >
           Permissions alone do not open project documents. Project membership
           and client authorisation are still checked.
         </div>
 
         <form onSubmit={saveChanges}>
-          <div className="permission-table-scroll">
-            <Table className="permission-matrix">
+          <div className="overflow-x-auto rounded-md border border-[#dfe1d5] bg-[#fffefa]">
+            <Table className="w-full min-w-[730px] table-fixed">
               <TableHeader>
                 <TableRow>
-                  <TableHead scope="col">Permission</TableHead>
+                  <TableHead
+                    className="h-[50px] w-[27%] border-b border-[#e1e2d9] bg-[#e8ecdf] pl-[17px] text-left text-[10px] font-bold text-[#344b49]"
+                    scope="col"
+                  >
+                    Permission
+                  </TableHead>
                   {roles.map((role) => (
-                    <TableHead scope="col" key={role}>{role}</TableHead>
+                    <TableHead
+                      className="h-[50px] border-b border-[#e1e2d9] bg-[#e8ecdf] px-[9px] text-center text-[10px] font-bold text-[#344b49]"
+                      scope="col"
+                      key={role}
+                    >
+                      {role}
+                    </TableHead>
                   ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {permissionRows.map((permission) => (
-                  <TableRow key={permission.key}>
-                    <TableHead scope="row">
-                      <span>{permission.label}</span>
-                      <small>{permission.key}</small>
+                  <TableRow
+                    className="last:[&>th]:border-b-0 last:[&>td]:border-b-0"
+                    key={permission.key}
+                  >
+                    <TableHead
+                      className="h-[50px] border-b border-[#e1e2d9] py-[6px] pl-[17px] pr-3 text-left"
+                      scope="row"
+                    >
+                      <span className="block text-xs font-bold leading-[1.3] text-[#2b4444]">
+                        {permission.label}
+                      </span>
+                      <small className="mt-[3px] block text-[9px] font-normal text-[#71817a]">
+                        {permission.key}
+                      </small>
                     </TableHead>
                     {roles.map((role) => (
-                      <TableCell key={role}>
+                      <TableCell
+                        className="h-[50px] border-b border-[#e1e2d9] text-center"
+                        key={role}
+                      >
                         <input
+                          className="m-0 size-[17px] cursor-pointer accent-[#176052] align-middle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3ac6a]"
                           type="checkbox"
                           checked={permissions[permission.key][role]}
                           onChange={(event) =>
@@ -185,16 +212,23 @@ export default function Permission() {
             </Table>
           </div>
 
-          <div className="permission-actions">
+          <div className="mt-1 flex min-h-[58px] items-center justify-end gap-[10px] max-[480px]:flex-wrap">
             {saveMessage && (
-              <p className="permission-save-message" role="status">
+              <p className="m-0 flex-1 text-[11px] text-[#28675b] max-[480px]:basis-full" role="status">
                 {saveMessage}
               </p>
             )}
-            <button type="button" className="permission-cancel" onClick={cancelChanges}>
+            <button
+              type="button"
+              className="min-h-[38px] rounded-[5px] border border-[#d6dbce] bg-[#fffefa] px-[17px] text-[11px] font-semibold text-[#334542] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[rgba(27,102,88,0.3)]"
+              onClick={cancelChanges}
+            >
               Cancel
             </button>
-            <button type="submit" className="permission-save">
+            <button
+              type="submit"
+              className="min-h-[38px] rounded-[5px] border border-[#15594e] bg-[#15594e] px-[17px] text-[11px] font-semibold text-[#fffefa] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[rgba(27,102,88,0.3)]"
+            >
               Save changes
             </button>
           </div>

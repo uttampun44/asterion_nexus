@@ -1,5 +1,4 @@
 import { RouterProvider } from 'react-router'
-import './App.css'
 import {router} from '@routes/route';
 import { AuthProvider } from '@context/AuthProvider';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
