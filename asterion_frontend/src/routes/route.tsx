@@ -1,10 +1,24 @@
 
-import Login from "@/page/login";
+import Dashboard from "@/page/dashboard/dashboard";
+import Login from "@/page/login/login";
+import Signup from "@/page/signup/signup";
 import { createBrowserRouter } from "react-router";
+import ProtectedRoute from "./protectRoutes";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <Login />
+  },
+  {
+    path: "/signup",
+    element: <Signup />
+  },
+  {
+    path: "/dashboard",
+    element: <ProtectedRoute />,
+    children: [
+      {index: true, element: <Dashboard />}
+    ]
   }
 ]);

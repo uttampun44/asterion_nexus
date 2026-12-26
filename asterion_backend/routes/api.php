@@ -10,7 +10,7 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::prefix('v1')->name('api.v1.')->group(function () {
-   Route::apiResource('users', UserController::class)->only(['store', 'update']);
+   Route::apiResource('user', UserController::class)->only(['store', 'update']);
    Route::post('login', [AuthController::class, 'login'])->name('login');
    Route::middleware('auth:sanctum')->group(function () { 
       Route::get('dashboard', function () {
