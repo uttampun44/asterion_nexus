@@ -20,6 +20,7 @@ export const navigationGroups: { label: string; items: NavigationItem[] }[] = [
     items: [
       { label: "Overview", href: "/dashboard", icon: overviewIcon },
       { label: "Knowledge library", href: "#knowledge-library", icon: knowledgeLibraryIcon },
+      { label: "Special requests", href: "/dashboard/special-request", icon: reviewQueueIcon },
       { label: "Review queue", href: "#review-queue", icon: reviewQueueIcon },
     ],
   },

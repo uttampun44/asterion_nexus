@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('reservations', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('specialist_request_id')->constrained();
+            $table->foreignId('specialist_id')->constrained();
+            $table->dateTime('starts_at');
+            $table->dateTime('ends_at');
+            $table->string('status');
             $table->timestamps();
         });
     }

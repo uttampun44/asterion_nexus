@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('specialist_requests', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('project_id')->constrained();
+            $table->string('expertise');
+            $table->dateTime('starts_at');
+            $table->dateTime('ends_at');
+            $table->string('status')->default('OPEN');
             $table->timestamps();
         });
     }

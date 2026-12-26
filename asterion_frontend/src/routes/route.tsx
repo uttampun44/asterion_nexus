@@ -6,6 +6,7 @@ import { createBrowserRouter } from "react-router";
 import ProtectedRoute from "./protectRoutes";
 import Permission from "@/page/permissions/permission";
 import Users from "@/page/users/users";
+import SpecialRequest from "@/page/special-request/specialrequest";
 
 export const router = createBrowserRouter([
   {
@@ -21,8 +22,9 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute />,
     children: [
       {index: true, element: <Dashboard />},
+      {path: "special-request", element: <SpecialRequest />},
       {path: "permissions", element: <Permission /> },
-      {path: "users", element: <Users /> }
+      {path: "users", element: <Users /> },
     ]
   }
 ]);
