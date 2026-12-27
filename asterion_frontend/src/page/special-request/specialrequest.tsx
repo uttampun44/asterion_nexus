@@ -1,5 +1,6 @@
 import { useState } from "react";
 import WorkspaceLayout from "../dashboard/WorkspaceLayout";
+import { useGet } from "@hooks/useGet";
 
 const specialists = [
   { id: "AG-001", name: "Alex Morgan", expertise: "Vibration analysis" },
@@ -12,7 +13,8 @@ const fieldClassName =
 
 export default function SpecialRequest() {
   const [selectedSpecialist, setSelectedSpecialist] = useState(specialists[0].id);
-  
+  const { data: projects } = useGet("/api/v1/projects");
+
   return (
     <WorkspaceLayout
       section="Workspace"
@@ -29,7 +31,11 @@ export default function SpecialRequest() {
             <label className="block text-[10px] font-semibold text-[#344b49]">
               Project
               <select className={fieldClassName} defaultValue="north-quay">
-                <option value="north-quay">North Quay Retrofit</option>
+                {Array.isArray(projects) && projects.map((project: any) => (
+                  <option key={project.id} value={project.id}>
+                    {project.name}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="block text-[10px] font-semibold text-[#344b49]">

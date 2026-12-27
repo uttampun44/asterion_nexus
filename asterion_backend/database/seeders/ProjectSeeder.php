@@ -15,12 +15,22 @@ class ProjectSeeder extends Seeder
     public function run(): void
     {
         $manager = User::role('project-manager')->firstOrFail();
+        $test = User::where('email', 'test@gmail.com')->firstOrFail();
         Project::firstOrCreate(
             ['code' => 'NQ-204'],
             [
                 'name'        => 'North Quay Retrofit',
                 'client_name' => 'Demo Client',
-                'project_manager_id'  => $manager->id, 
+                'project_manager_id'  => $manager->id,
+            ]
+        );
+
+        Project::firstOrCreate(
+            ['code' => 'ER-305'],
+            [
+                'name'               => 'East River Bridge',
+                'client_name'        => 'Demo Client B',
+                'project_manager_id' => $test->id,
             ]
         );
     }

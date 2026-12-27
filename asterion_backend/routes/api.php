@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\SpecialistRequestController;
+use App\Http\Controllers\Api\ProjectController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -25,5 +26,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
       // fetch all users
       Route::get('users', [UserController::class, 'index'])->name('users');
       Route::post('specialist-request', [SpecialistRequestController::class, 'store'])->name('specialist-request.store');
+      Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
       });
 });
