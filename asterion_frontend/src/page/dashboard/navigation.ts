@@ -11,16 +11,19 @@ export type NavigationItem = {
   icon?: string;
   iconComponent?: LucideIcon;
   adminOnly?: boolean;
+  project_managerOnly?: boolean;
+  active?: boolean;
 };
 
 // navigationGroups is an array of objects representing the navigation groups and their corresponding items for the dashboard navigation menu. Each group has a label and an array of items, where each item has a label, href, icon, and an optional active property indicating if the item is currently active.
 export const navigationGroups: { label: string; items: NavigationItem[] }[] = [
+
   {
     label: "Workspace",
     items: [
       { label: "Overview", href: "/dashboard", icon: overviewIcon },
       { label: "Knowledge library", href: "#knowledge-library", icon: knowledgeLibraryIcon },
-      { label: "Special requests", href: "/dashboard/special-request", icon: reviewQueueIcon },
+      { label: "Special requests", href: "/dashboard/special-request", icon: reviewQueueIcon, project_managerOnly: true, },
       { label: "Review queue", href: "#review-queue", icon: reviewQueueIcon },
     ],
   },

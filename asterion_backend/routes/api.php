@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\SpecialistRequestController;
 use App\Http\Controllers\Api\ProjectController;
+use App\Http\Controllers\Api\SpecialistController;
+use App\Http\Controllers\Api\CertificationController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -27,5 +29,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
       Route::get('users', [UserController::class, 'index'])->name('users');
       Route::post('specialist-request', [SpecialistRequestController::class, 'store'])->name('specialist-request.store');
       Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
+      
+      Route::get('specialists', [SpecialistController::class, 'index'])->name('specialists.index');
+      Route::get('certifications', [CertificationController::class, 'index'])->name('certifications.index');
       });
 });
