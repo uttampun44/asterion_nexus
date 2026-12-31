@@ -7,8 +7,10 @@ use Illuminate\Http\Request;
 use App\Models\SpecialistRequest;
 use App\Models\Project;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use App\Models\AuditLog;
 
 class SpecialistRequestController extends Controller
 {
@@ -34,16 +36,31 @@ class SpecialistRequestController extends Controller
                 403
             );
 
-            $specialistRequest = SpecialistRequest::create($data + ['status' => 'OPEN']);
+            $specialistRequest = DB::transaction(function () use ($data, $project, $user) {
+                $specialistRequest = SpecialistRequest::create($data + ['status' => 'OPEN']);
+
+                AuditLog::create([
+                    'project_id' => $project->id,
+                    'actor_id' => $user->id,
+                    'specialist_request_id' => $specialistRequest->id,
+                    'action' => 'REQUEST_CREATED',
+                    'details' => [
+                        'expertise' => $specialistRequest->expertise,
+                        'starts_at' => $specialistRequest->starts_at,
+                        'ends_at' => $specialistRequest->ends_at,
+                    ],
+                ]);
+
+                return $specialistRequest;
+            });
 
             return response()->json($specialistRequest, 201);
         } catch (ValidationException | HttpException $e) {
-         throw $e; // Laravel returns 422 or 403 with a message
+            throw $e;
+        } catch (\Throwable $th) {
+            Log::error('Specialist request failed', ['exception' => $th]);
 
-       } catch (\Throwable $th) {
-         Log::error('Specialist request failed', ['exception' => $th]);
-
-       return response()->json(['message' => 'Something went wrong'], 500);
-       }
+            return response()->json(['message' => 'Something went wrong'], 500);
+        }
     }
 }

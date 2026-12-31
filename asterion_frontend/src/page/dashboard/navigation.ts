@@ -1,4 +1,4 @@
-import { Users, type LucideIcon } from "lucide-react";
+import { CalendarDays, Users, type LucideIcon } from "lucide-react";
 import auditLogIcon from "@assets/Audit_log_icon.png";
 import knowledgeLibraryIcon from "@assets/Knowledge_library_icon.png";
 import overviewIcon from "@assets/Overview_icon.png";
@@ -24,7 +24,8 @@ export const navigationGroups: { label: string; items: NavigationItem[] }[] = [
       { label: "Overview", href: "/dashboard", icon: overviewIcon },
       { label: "Knowledge library", href: "#knowledge-library", icon: knowledgeLibraryIcon },
       { label: "Special requests", href: "/dashboard/special-request", icon: reviewQueueIcon, project_managerOnly: true, },
-      { label: "Review queue", href: "#review-queue", icon: reviewQueueIcon },
+      { label: "Reservations", href: "/dashboard/reservations", iconComponent: CalendarDays, project_managerOnly: true },
+      { label: "Review queue", href: "/dashboard/review", icon: reviewQueueIcon, project_managerOnly: true },
     ],
   },
   {
@@ -42,7 +43,7 @@ export const navigationGroups: { label: string; items: NavigationItem[] }[] = [
         icon: permissionsIcon,
         adminOnly: true,
       },
-      { label: "Audit log", href: "#audit-log", icon: auditLogIcon },
+      { label: "Audit log", href: "/dashboard/audit-log", icon: auditLogIcon, project_managerOnly: true },
     ],
   },
 ];

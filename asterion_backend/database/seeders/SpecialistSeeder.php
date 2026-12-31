@@ -17,7 +17,7 @@ class SpecialistSeeder extends Seeder
         foreach ([
         ['AG-001', 'Alex Morgan', 'Vibration analysis', '2027-12-31'],
         ['AG-002', 'Nina Patel',  'Corrosion survey',   '2027-12-31'],
-        ['AG-003', 'Tom Evans',   'Load testing',       '2026-12-31'],
+        ['AG-003', 'Tom Evans',   'Load testing',       '2027-12-31'],
     ] as [$staffId, $name, $expertise, $expiry]) {
         $specialist = Specialist::updateOrCreate(
             ['staff_id' => $staffId],

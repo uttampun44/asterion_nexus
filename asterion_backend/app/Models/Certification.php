@@ -8,7 +8,5 @@ class Certification extends Model
 {
     //
     // Certification.php
-     protected $fillable = ['staff_id', 'name', 'expertise'];
-
-   
+    protected $fillable = ['staff_id', 'name', 'expertise'];
 }

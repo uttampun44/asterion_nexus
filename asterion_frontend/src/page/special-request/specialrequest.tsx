@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import WorkspaceLayout from "../dashboard/WorkspaceLayout";
 import { useGet } from "@hooks/useGet";
 import ChooseSpecialist from "./choosespecialist";
@@ -17,6 +17,7 @@ function toLocalDateTimeValue(date: Date) {
 }
 
 export default function SpecialRequest() {
+  const [createdRequestId, setCreatedRequestId] = useState<number>();
   const startDate = new Date();
   startDate.setDate(startDate.getDate() + 1);
   startDate.setHours(10, 0, 0, 0);
@@ -59,6 +60,7 @@ export default function SpecialRequest() {
   const submitRequest = (data: specialRequestType) => {
     createSpecialistRequest(data, {
       onSuccess: (response) => {
+        setCreatedRequestId(response.id);
         console.log("Specialist request created:", response);
         toast.success("Specialist request created successfully!");
       },
@@ -187,34 +189,9 @@ export default function SpecialRequest() {
           </form>
         </section>
 
-        <ChooseSpecialist />
+        <ChooseSpecialist requestId={createdRequestId} />
       </div>
 
-      <div
-        className="mt-4 rounded-md bg-[#e2f2e9] px-4 py-3 text-xs leading-1.5 text-[#435450]"
-        role="status"
-      >
-        <strong className="block text-xs font-bold text-[#2b4444]">
-          Reservation confirmed
-        </strong>
-        <span>Alex Morgan is booked for 28 Dec, 10:00 to 12:00.</span>
-      </div>
-
-      <p className="mb-2.5 mt-4 text-[9px] text-[#71817a]">
-        Other results, shown in the same place:
-      </p>
-      <div className="grid gap-3.5">
-        <div className="rounded-md bg-[#fff1dc] px-4 py-3 text-[11px] leading-1.5 text-[#435450]">
-          <strong className="font-bold text-[#2b4444]">
-            Time slot unavailable.
-          </strong>{" "}
-          Choose another specialist or time.
-        </div>
-        <div className="rounded-md bg-[#fbe6e7] px-4 py-3 text-[11px] leading-1.5 text-[#435450]">
-          <strong className="font-bold text-[#2b4444]">Not eligible.</strong>{" "}
-          Client has not authorised this specialist.
-        </div>
-      </div>
     </WorkspaceLayout>
   );
 }
