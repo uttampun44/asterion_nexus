@@ -37,7 +37,7 @@ export default defineConfig({
   
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        target: 'https://asterion-nexus-1.onrender.com',
         changeOrigin: true,
       },
     },
