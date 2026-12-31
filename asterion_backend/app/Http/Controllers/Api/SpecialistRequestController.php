@@ -39,7 +39,7 @@ class SpecialistRequestController extends Controller
             $specialistRequest = DB::transaction(function () use ($data, $project, $user) {
                 $specialistRequest = SpecialistRequest::create($data + ['status' => 'OPEN']);
 
-                AuditLog::create([
+                AuditLog::record([
                     'project_id' => $project->id,
                     'actor_id' => $user->id,
                     'specialist_request_id' => $specialistRequest->id,

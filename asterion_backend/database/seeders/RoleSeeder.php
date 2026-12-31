@@ -22,7 +22,9 @@ class RoleSeeder extends Seeder
         ];
 
         foreach ($roles as $role){
-            Role::findorCreate($role, 'web');
+            Role::findOrCreate($role, 'web');
         }
+
+        $this->call(PermissionSeeder::class);
     }
 }

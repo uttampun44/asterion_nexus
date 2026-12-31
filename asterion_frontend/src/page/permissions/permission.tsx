@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   Table,
   TableBody,
@@ -7,129 +7,84 @@ import {
   TableHeader,
   TableRow,
 } from "../../components/ui/table";
+import { isAxiosError } from "axios";
+import { api } from "@/api/client";
+import { useGet } from "@hooks/useGet";
 import WorkspaceLayout from "../dashboard/WorkspaceLayout";
 
-const roles = [
-  "Admin",
-  "Knowledge Steward",
-  "Engineer",
-  "Knowledge Reviewer",
-  "Project Manager",
-] as const;
-
-type Role = (typeof roles)[number];
-type PermissionKey =
-  | "users.manage"
-  | "documents.view"
-  | "documents.upload"
-  | "documents.review"
-  | "documents.publish"
-  | "documents.resolve"
-  | "documents.withdraw"
-  | "audit.view";
-type PermissionMatrix = Record<PermissionKey, Record<Role, boolean>>;
-
-const permissionRows: { key: PermissionKey; label: string }[] = [
-  { key: "users.manage", label: "Manage users" },
-  { key: "documents.view", label: "View documents" },
-  { key: "documents.upload", label: "Upload documents" },
-  { key: "documents.review", label: "Review documents" },
-  { key: "documents.publish", label: "Publish versions" },
-  { key: "documents.resolve", label: "Resolve conflicts" },
-  { key: "documents.withdraw", label: "Withdraw documents" },
-  { key: "audit.view", label: "View audit log" },
-];
-
-const initialPermissions: PermissionMatrix = {
-  "users.manage": {
-    Admin: true,
-    "Knowledge Steward": false,
-    Engineer: false,
-    "Knowledge Reviewer": false,
-    "Project Manager": false,
-  },
-  "documents.view": {
-    Admin: false,
-    "Knowledge Steward": true,
-    Engineer: true,
-    "Knowledge Reviewer": true,
-    "Project Manager": true,
-  },
-  "documents.upload": {
-    Admin: false,
-    "Knowledge Steward": true,
-    Engineer: true,
-    "Knowledge Reviewer": false,
-    "Project Manager": false,
-  },
-  "documents.review": {
-    Admin: false,
-    "Knowledge Steward": false,
-    Engineer: false,
-    "Knowledge Reviewer": true,
-    "Project Manager": false,
-  },
-  "documents.publish": {
-    Admin: false,
-    "Knowledge Steward": false,
-    Engineer: false,
-    "Knowledge Reviewer": true,
-    "Project Manager": false,
-  },
-  "documents.resolve": {
-    Admin: false,
-    "Knowledge Steward": true,
-    Engineer: false,
-    "Knowledge Reviewer": false,
-    "Project Manager": false,
-  },
-  "documents.withdraw": {
-    Admin: false,
-    "Knowledge Steward": true,
-    Engineer: false,
-    "Knowledge Reviewer": false,
-    "Project Manager": false,
-  },
-  "audit.view": {
-    Admin: false,
-    "Knowledge Steward": true,
-    Engineer: false,
-    "Knowledge Reviewer": false,
-    "Project Manager": false,
-  },
+type PermissionData = {
+  roles: string[];
+  permissions: string[];
+  matrix: Record<string, Record<string, boolean>>;
 };
 
-export default function Permission() {
-  const [permissions, setPermissions] =
-    useState<PermissionMatrix>(initialPermissions);
-  const [savedPermissions, setSavedPermissions] =
-    useState<PermissionMatrix>(initialPermissions);
-  const [saveMessage, setSaveMessage] = useState("");
+const labels: Record<string, string> = {
+  "users.manage": "Manage users",
+  "documents.view": "View documents",
+  "documents.upload": "Upload documents",
+  "documents.review": "Review documents",
+  "documents.publish": "Publish versions",
+  "documents.resolve": "Resolve conflicts",
+  "documents.withdraw": "Withdraw documents",
+  "audit.view": "View audit log",
+};
 
-  const togglePermission = (
-    permission: PermissionKey,
-    role: Role,
-    checked: boolean,
-  ) => {
-    setPermissions((current) => ({
+function formatRole(role: string) {
+  return role.split(/[-_\s]+/).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+}
+
+function getErrorMessage(error: unknown) {
+  if (isAxiosError<{ message?: string }>(error)) {
+    return error.response?.data?.message ?? error.message;
+  }
+  return error instanceof Error ? error.message : "Unexpected error.";
+}
+
+export default function Permission() {
+  const { data, isPending, isError, error } = useGet<PermissionData>("/api/v1/permissions");
+  const [matrix, setMatrix] = useState<PermissionData["matrix"]>({});
+  const [savedMatrix, setSavedMatrix] = useState<PermissionData["matrix"]>({});
+  const [saveMessage, setSaveMessage] = useState("");
+  const [saveError, setSaveError] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (data) {
+      setMatrix(data.matrix);
+      setSavedMatrix(data.matrix);
+    }
+  }, [data]);
+
+  const togglePermission = (permission: string, role: string, checked: boolean) => {
+    setMatrix((current) => ({
       ...current,
-      [permission]: {
-        ...current[permission],
-        [role]: checked,
-      },
+      [permission]: { ...current[permission], [role]: checked },
     }));
     setSaveMessage("");
+    setSaveError(false);
   };
 
-  const saveChanges = (event: FormEvent<HTMLFormElement>) => {
+  const saveChanges = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSavedPermissions(permissions);
-    setSaveMessage("Changes saved for this session only.");
+    setSaving(true);
+    setSaveMessage("");
+    setSaveError(false);
+    try {
+      const response = await api.put<{ message: string }>("/api/v1/permissions", { matrix });
+      setSavedMatrix(matrix);
+      setSaveMessage(response.data.message);
+    } catch (saveFailure) {
+      setSaveMessage(`Could not save permissions: ${getErrorMessage(saveFailure)}`);
+      setSaveError(true);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const cancelChanges = () => {
-    setPermissions(savedPermissions);
+    setMatrix(savedMatrix);
     setSaveMessage("");
+    setSaveError(false);
   };
 
   return (
@@ -137,72 +92,53 @@ export default function Permission() {
       section="Administration"
       page="Access"
       title="Role permissions"
-      description="Choose what each role can do. Users receive these through their assigned role."
+      description="Permission changes are saved on the server and enforced by protected API actions."
     >
-        <div
-          className="mb-[15px] rounded-md bg-[#fff1dc] px-[15px] py-[13px] text-xs leading-[1.5] text-[#435450]"
-          role="note"
-        >
-          Permissions alone do not open project documents. Project membership
-          and client authorisation are still checked.
-        </div>
+      <div className="mb-[15px] rounded-md bg-[#fff1dc] px-[15px] py-[13px] text-xs leading-[1.5] text-[#435450]">
+        Permissions grant capabilities; project membership and ownership still limit which project data a user can access.
+      </div>
 
+      {isPending ? (
+        <p className="rounded-md border border-[#dfe1d5] bg-[#fffefa] p-4 text-xs">Loading permissions...</p>
+      ) : isError ? (
+        <p className="rounded-md border border-red-200 bg-white p-4 text-xs text-red-700" role="alert">
+          Could not load permissions: {getErrorMessage(error)}
+        </p>
+      ) : data ? (
         <form onSubmit={saveChanges}>
           <div className="overflow-x-auto rounded-md border border-[#dfe1d5] bg-[#fffefa]">
-            <Table className="w-full min-w-[730px] table-fixed">
+            <Table className="w-full min-w-[900px] table-fixed">
               <TableHeader>
                 <TableRow>
-                  <TableHead
-                    className="h-[50px] w-[27%] border-b border-[#e1e2d9] bg-[#e8ecdf] pl-[17px] text-left text-[10px] font-bold text-[#344b49]"
-                    scope="col"
-                  >
+                  <TableHead className="h-[50px] w-[25%] bg-[#e8ecdf] pl-[17px] text-left text-[10px] font-bold text-[#344b49]" scope="col">
                     Permission
                   </TableHead>
-                  {roles.map((role) => (
-                    <TableHead
-                      className="h-[50px] border-b border-[#e1e2d9] bg-[#e8ecdf] px-[9px] text-center text-[10px] font-bold text-[#344b49]"
-                      scope="col"
-                      key={role}
-                    >
-                      {role}
+                  {data.roles.map((role) => (
+                    <TableHead className="h-[50px] bg-[#e8ecdf] px-2 text-center text-[10px] font-bold text-[#344b49]" scope="col" key={role}>
+                      {formatRole(role)}
                     </TableHead>
                   ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {permissionRows.map((permission) => (
-                  <TableRow
-                    className="last:[&>th]:border-b-0 last:[&>td]:border-b-0"
-                    key={permission.key}
-                  >
-                    <TableHead
-                      className="h-[50px] border-b border-[#e1e2d9] py-[6px] pl-[17px] pr-3 text-left"
-                      scope="row"
-                    >
-                      <span className="block text-xs font-bold leading-[1.3] text-[#2b4444]">
-                        {permission.label}
-                      </span>
-                      <small className="mt-[3px] block text-[9px] font-normal text-[#71817a]">
-                        {permission.key}
-                      </small>
+                {data.permissions.map((permission) => (
+                  <TableRow key={permission}>
+                    <TableHead className="h-[48px] border-b border-[#e1e2d9] py-2 pl-[17px] text-left" scope="row">
+                      <span className="block text-xs font-bold text-[#2b4444]">{labels[permission] ?? permission}</span>
+                      <small className="mt-1 block text-[9px] font-normal text-[#71817a]">{permission}</small>
                     </TableHead>
-                    {roles.map((role) => (
-                      <TableCell
-                        className="h-[50px] border-b border-[#e1e2d9] text-center"
-                        key={role}
-                      >
+                    {data.roles.map((role) => (
+                      <TableCell className="h-[48px] border-b border-[#e1e2d9] text-center" key={role}>
                         <input
-                          className="m-0 size-[17px] cursor-pointer accent-[#176052] align-middle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3ac6a]"
+                          className="size-[17px] accent-[#176052] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3ac6a]"
                           type="checkbox"
-                          checked={permissions[permission.key][role]}
-                          onChange={(event) =>
-                            togglePermission(
-                              permission.key,
-                              role,
-                              event.currentTarget.checked,
-                            )
-                          }
-                          aria-label={`${permission.label} for ${role}`}
+                          checked={Boolean(matrix[permission]?.[role])}
+                          disabled={permission === "users.manage" && role === "admin"}
+                          onChange={(event) => {
+                            const checked = event.currentTarget.checked;
+                            togglePermission(permission, role, checked);
+                          }}
+                          aria-label={`${labels[permission] ?? permission} for ${formatRole(role)}`}
                         />
                       </TableCell>
                     ))}
@@ -212,27 +148,17 @@ export default function Permission() {
             </Table>
           </div>
 
-          <div className="mt-1 flex min-h-[58px] items-center justify-end gap-[10px] max-[480px]:flex-wrap">
-            {saveMessage && (
-              <p className="m-0 flex-1 text-[11px] text-[#28675b] max-[480px]:basis-full" role="status">
-                {saveMessage}
-              </p>
-            )}
-            <button
-              type="button"
-              className="min-h-[38px] rounded-[5px] border border-[#d6dbce] bg-[#fffefa] px-[17px] text-[11px] font-semibold text-[#334542] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[rgba(27,102,88,0.3)]"
-              onClick={cancelChanges}
-            >
+          <div className="mt-2 flex min-h-[58px] items-center justify-end gap-3">
+            {saveMessage && <p className={`m-0 mr-auto text-[11px] ${saveError ? "text-red-700" : "text-[#28675b]"}`} role={saveError ? "alert" : "status"}>{saveMessage}</p>}
+            <button type="button" disabled={saving} className="min-h-[38px] rounded-[5px] border border-[#d6dbce] bg-[#fffefa] px-[17px] text-[11px] font-semibold text-[#334542] disabled:opacity-50" onClick={cancelChanges}>
               Cancel
             </button>
-            <button
-              type="submit"
-              className="min-h-[38px] rounded-[5px] border border-[#15594e] bg-[#15594e] px-[17px] text-[11px] font-semibold text-[#fffefa] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[rgba(27,102,88,0.3)]"
-            >
-              Save changes
+            <button type="submit" disabled={saving} className="min-h-[38px] rounded-[5px] border border-[#15594e] bg-[#15594e] px-[17px] text-[11px] font-semibold text-[#fffefa] disabled:opacity-50">
+              {saving ? "Saving..." : "Save changes"}
             </button>
           </div>
         </form>
+      ) : null}
     </WorkspaceLayout>
   );
 }

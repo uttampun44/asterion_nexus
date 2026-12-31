@@ -103,7 +103,7 @@ class ReservationController extends Controller
                     'reason'                => $reason,
                 ]);
 
-                AuditLog::create([
+                AuditLog::record([
                     'project_id' => $item->project_id,
                     'actor_id' => $request->user()->id,
                     'specialist_request_id' => $item->id,
@@ -141,7 +141,7 @@ class ReservationController extends Controller
                 $item->update(['status' => 'CONFIRMED']);
             }
 
-            AuditLog::create([
+            AuditLog::record([
                 'project_id' => $item->project_id,
                 'actor_id' => $request->user()->id,
                 'specialist_request_id' => $item->id,
@@ -180,7 +180,7 @@ class ReservationController extends Controller
                 $item->update(['status' => 'OPEN']);
             }
 
-            AuditLog::create([
+            AuditLog::record([
                 'project_id' => $item->project_id,
                 'actor_id' => $request->user()->id,
                 'specialist_request_id' => $item->id,

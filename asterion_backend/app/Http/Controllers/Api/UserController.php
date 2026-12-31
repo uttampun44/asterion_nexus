@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
+use App\Models\AuditLog;
 
 class UserController extends Controller
 {
@@ -98,6 +99,13 @@ class UserController extends Controller
 
         $roleName = $request->input('role');
         $user->syncRoles($roleName === null ? [] : [$roleName]);
+
+        AuditLog::record([
+            'actor_id' => $request->user()->id,
+            'subject_user_id' => $user->id,
+            'action' => 'USER_ROLE_CHANGED',
+            'details' => ['role' => $roleName],
+        ]);
 
         Log::info('User role updated', ['user' => $user, 'role' => $roleName]);
 

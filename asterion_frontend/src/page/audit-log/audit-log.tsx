@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Table,
   TableBody,
@@ -7,8 +8,12 @@ import {
   TableRow,
 } from "@components/ui/table";
 import { useGet } from "@hooks/useGet";
+import { api } from "@/api/client";
+import { useAuth } from "@context/AuthProvider";
+import { toast } from "sonner";
 import WorkspaceLayout from "../dashboard/WorkspaceLayout";
 
+type Project = { id: number; code: string; name: string };
 type AuditEvent = {
   id: number;
   specialist_request_id: number | null;
@@ -16,8 +21,14 @@ type AuditEvent = {
   action: string;
   details: Record<string, unknown> | null;
   created_at: string;
-  project_name: string;
+  project_name: string | null;
   actor_name: string;
+};
+type ChainVerification = {
+  valid: boolean;
+  broken_at: number | null;
+  reason: string | null;
+  entries_checked: number;
 };
 
 function formatTimestamp(value: string) {
@@ -42,16 +53,108 @@ function formatAction(action: string) {
 }
 
 export default function AuditLog() {
-  const { data, isPending, isFetching, isError, error } =
-    useGet<AuditEvent[]>("/api/v1/audit-logs");
+  const { user } = useAuth();
+  const [projectId, setProjectId] = useState("");
+  const [verification, setVerification] = useState<ChainVerification | null>(null);
+  const [busy, setBusy] = useState(false);
+  const canVerify = user?.role === "admin";
+  const canExport = user?.role === "admin" || user?.role === "project-manager";
+  const auditUrl = projectId
+    ? `/api/v1/audit-logs?project_id=${encodeURIComponent(projectId)}`
+    : "/api/v1/audit-logs";
+  const { data, isPending, isFetching, isError, error } = useGet<AuditEvent[]>(auditUrl);
+  const projectsQuery = useGet<Project[]>("/api/v1/projects");
+
+  const verifyChain = async () => {
+    setBusy(true);
+    try {
+      const response = await api.get<ChainVerification>("/api/v1/audit-logs/verify");
+      setVerification(response.data);
+      if (response.data.valid) {
+        toast.success(`Audit chain verified (${response.data.entries_checked} entries).`);
+      } else {
+        toast.error(`Audit chain integrity check failed at entry ${response.data.broken_at ?? "unknown"}.`);
+      }
+    } catch (requestError) {
+      toast.error("Could not verify the audit chain.", {
+        description: requestError instanceof Error ? requestError.message : "Verification request failed.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportEvidence = async () => {
+    if (!projectId) {
+      toast.error("Select a project before exporting its evidence.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await api.get<Blob>("/api/v1/audit-logs/export", {
+        params: { project_id: projectId },
+        responseType: "blob",
+      });
+      const url = URL.createObjectURL(response.data);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `project-${projectId}-evidence.zip`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast.success("Project evidence archive downloaded.");
+    } catch (requestError) {
+      toast.error("Could not export project evidence.", {
+        description: requestError instanceof Error ? requestError.message : "Export request failed.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <WorkspaceLayout
       section="Governance"
       page="Audit"
       title="Audit log"
-      description="Review who created, reserved, retried, or cancelled specialist bookings and when."
+      description="Review project activity, verify the tamper-evident audit chain, and export signed inspection evidence."
     >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#dfe1d5] bg-[#fffefa] p-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {canExport && (
+            <>
+              <label className="sr-only" htmlFor="audit-project-filter">Filter or export by project</label>
+              <select
+                id="audit-project-filter"
+                className="h-9 min-w-[210px] rounded-md border border-[#cfd8ce] bg-white px-2 text-xs text-[#34534c]"
+                value={projectId}
+                onChange={(event) => setProjectId(event.target.value)}
+              >
+                <option value="">All projects</option>
+                {(projectsQuery.data ?? []).map((project) => (
+                  <option key={project.id} value={project.id}>{project.code} · {project.name}</option>
+                ))}
+              </select>
+              <button type="button" className="min-h-9 rounded-md border border-[#15594e] bg-[#15594e] px-3 text-xs font-semibold text-white disabled:opacity-55" onClick={exportEvidence} disabled={busy || !projectId}>
+                Export evidence ZIP
+              </button>
+            </>
+          )}
+        </div>
+        {canVerify && (
+          <button type="button" className="min-h-9 rounded-md border border-[#cfd8ce] bg-white px-3 text-xs font-semibold text-[#34534c] disabled:opacity-55" onClick={verifyChain} disabled={busy}>
+            {busy ? "Checking..." : "Verify audit chain"}
+          </button>
+        )}
+        {verification && (
+          <p className={`m-0 w-full text-[11px] ${verification.valid ? "text-[#28675b]" : "text-[#b42318]"}`} role="status">
+            {verification.valid
+              ? `Chain valid · ${verification.entries_checked} events checked`
+              : `Chain invalid · ${verification.reason} at entry ${verification.broken_at ?? "unknown"}`}
+          </p>
+        )}
+      </div>
       <div
         className="relative overflow-x-auto rounded-md border border-[#dfe1d5] bg-[#fffefa]"
         aria-busy={isFetching}
@@ -114,7 +217,7 @@ export default function AuditLog() {
                     {event.actor_name}
                   </TableCell>
                   <TableCell className="h-[58px] border-b border-[#e1e2d9] px-3 py-2 text-[11px] text-[#526a63]">
-                    {event.project_name}
+                    {event.project_name ?? "Workspace"}
                   </TableCell>
                   <TableCell className="h-[58px] border-b border-[#e1e2d9] px-3 py-2 text-[11px] font-semibold text-[#2b4444]">
                     {formatAction(event.action)}

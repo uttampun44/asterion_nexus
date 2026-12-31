@@ -9,6 +9,7 @@ interface AuthContextType {
 }
 
 export interface AuthUser {
+  id: number | null;
   name: string;
   role: string | null;
 }
@@ -24,6 +25,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (!name) return null;
 
     return {
+      id: Number(localStorage.getItem('userId')) || null,
       name,
       role: localStorage.getItem('userRole'),
     };
@@ -33,6 +35,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const login = (newToken: string, newUser: AuthUser) => {
     localStorage.setItem('token', newToken);
+    if (newUser.id) {
+      localStorage.setItem('userId', String(newUser.id));
+    } else {
+      localStorage.removeItem('userId');
+    }
     localStorage.setItem('userName', newUser.name);
     if (newUser.role) {
       localStorage.setItem('userRole', newUser.role);
@@ -45,6 +52,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const logout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('userId');
     localStorage.removeItem('userName');
     localStorage.removeItem('userRole');
     setToken(null);

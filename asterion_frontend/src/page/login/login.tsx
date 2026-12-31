@@ -47,6 +47,7 @@ export default function Login() {
     submitLogin(data, {
       onSuccess: (response) => {
         login(response.token, {
+          id: response.user.id,
           name: response.user.name,
           role: response.user.roles[0] ?? null,
         });

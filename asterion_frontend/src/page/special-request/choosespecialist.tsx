@@ -35,7 +35,7 @@ export default function ChooseSpecialist({ requestId }: ChooseSpecialistProps) {
   const { mutate: reserveSpecialist, isPending } = usePost<
     ReservationPayload,
     ReservationResponse
-  >((data) => `/api/v1/specialist-requests/${requestId}/reserve`);
+  >(() => `/api/v1/specialist-requests/${requestId}/reserve`);
 
   useEffect(() => {
     if (selectedSpecialist === undefined && specialists?.length) {

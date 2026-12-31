@@ -40,6 +40,7 @@ export default function WorkspaceLayout({
   const userRole = user?.role ?? null;
   const isAdmin = userRole?.toLowerCase() === "admin";
   const isProjectManager = user?.role === "project-manager";
+  const normalizedRole = user?.role?.toLowerCase() ?? "";
 
   const handleLogout = async () => {
     try {
@@ -75,7 +76,9 @@ export default function WorkspaceLayout({
         >
           {navigationGroups.map((group) => {
             const visibleItems = group.items.filter(
-              (item) => (!item.adminOnly || isAdmin) && (!item.project_managerOnly || isProjectManager || isAdmin),
+              (item) => item.roles
+                ? item.roles.includes(normalizedRole)
+                : (!item.adminOnly || isAdmin) && (!item.project_managerOnly || isProjectManager || isAdmin),
             );
             if (visibleItems.length === 0) return null;
 

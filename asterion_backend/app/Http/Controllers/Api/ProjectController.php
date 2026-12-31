@@ -11,12 +11,22 @@ class ProjectController extends Controller
     /**
      * Display a listing of the resource.
      */
-   public function index(Request $request)
-{
-    $projects = Project::where('project_manager_id', $request->user()->id)->get();
+    public function index(Request $request)
+    {
+        $user = $request->user();
+        $projects = Project::query();
 
-    return response()->json($projects);
-}
+        if ($user->hasRole('admin')) {
+            return response()->json($projects->orderBy('name')->get());
+        }
+
+        $projects->where(function ($query) use ($user) {
+            $query->where('project_manager_id', $user->id)
+                ->orWhereHas('users', fn ($members) => $members->where('users.id', $user->id));
+        });
+
+        return response()->json($projects->orderBy('name')->get());
+    }
 
     /**
      * Show the form for creating a new resource.

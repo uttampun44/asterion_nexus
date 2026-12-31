@@ -1,4 +1,4 @@
-import { CalendarDays, Users, type LucideIcon } from "lucide-react";
+import { CalendarDays, ClipboardCheck, Users, type LucideIcon } from "lucide-react";
 import auditLogIcon from "@assets/Audit_log_icon.png";
 import knowledgeLibraryIcon from "@assets/Knowledge_library_icon.png";
 import overviewIcon from "@assets/Overview_icon.png";
@@ -12,6 +12,7 @@ export type NavigationItem = {
   iconComponent?: LucideIcon;
   adminOnly?: boolean;
   project_managerOnly?: boolean;
+  roles?: string[];
   active?: boolean;
 };
 
@@ -22,7 +23,9 @@ export const navigationGroups: { label: string; items: NavigationItem[] }[] = [
     label: "Workspace",
     items: [
       { label: "Overview", href: "/dashboard", icon: overviewIcon },
-      { label: "Knowledge library", href: "#knowledge-library", icon: knowledgeLibraryIcon },
+      { label: "Knowledge library", href: "/dashboard/knowledge-library", icon: knowledgeLibraryIcon },
+      { label: "Field inspections", href: "/dashboard/inspections", iconComponent: ClipboardCheck, roles: ["admin", "engineer", "project-manager", "knowledge-steward"] },
+      { label: "Project team", href: "/dashboard/project-members", iconComponent: Users, project_managerOnly: true },
       { label: "Special requests", href: "/dashboard/special-request", icon: reviewQueueIcon, project_managerOnly: true, },
       { label: "Reservations", href: "/dashboard/reservations", iconComponent: CalendarDays, project_managerOnly: true },
       { label: "Review queue", href: "/dashboard/review", icon: reviewQueueIcon, project_managerOnly: true },
@@ -43,7 +46,7 @@ export const navigationGroups: { label: string; items: NavigationItem[] }[] = [
         icon: permissionsIcon,
         adminOnly: true,
       },
-      { label: "Audit log", href: "/dashboard/audit-log", icon: auditLogIcon, project_managerOnly: true },
+      { label: "Audit log", href: "/dashboard/audit-log", icon: auditLogIcon, roles: ["admin", "project-manager", "knowledge-steward"] },
     ],
   },
 ];
