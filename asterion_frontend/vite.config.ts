@@ -25,7 +25,11 @@ export default defineConfig({
   server: {
     port: 3000,
     open: true,
-     host: '0.0.0.0',
+    host: '0.0.0.0',
+    allowedHosts: [
+      'localhost',
+      'asterion-nexus-j4ke.onrender.com',
+    ],
     watch: {
       usePolling: true,
       interval: 100,
@@ -37,5 +41,12 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+  },
+  preview: {
+    host: '0.0.0.0',
+    allowedHosts: [
+      'localhost',
+      'asterion-nexus-j4ke.onrender.com',
+    ],
   },
 })
