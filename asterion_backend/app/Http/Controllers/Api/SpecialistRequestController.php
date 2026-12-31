@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\SpecialistRequest;
 use App\Models\Project;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class SpecialistRequestController extends Controller
 {
@@ -34,8 +37,13 @@ class SpecialistRequestController extends Controller
             $specialistRequest = SpecialistRequest::create($data + ['status' => 'OPEN']);
 
             return response()->json($specialistRequest, 201);
-        } catch (\Throwable $th) {
-            return response()->json(['error' => $th->getMessage()], 400);
-        }
+        } catch (ValidationException | HttpException $e) {
+         throw $e; // Laravel returns 422 or 403 with a message
+
+       } catch (\Throwable $th) {
+         Log::error('Specialist request failed', ['exception' => $th]);
+
+       return response()->json(['message' => 'Something went wrong'], 500);
+       }
     }
 }

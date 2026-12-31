@@ -11,11 +11,12 @@ class ProjectController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
-        $projects = Project::all();
-        return response()->json($projects);
-    }
+   public function index(Request $request)
+{
+    $projects = Project::where('project_manager_id', $request->user()->id)->get();
+
+    return response()->json($projects);
+}
 
     /**
      * Show the form for creating a new resource.

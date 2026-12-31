@@ -27,10 +27,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
    
       // fetch all users
       Route::get('users', [UserController::class, 'index'])->name('users');
-      Route::post('specialist-request', [SpecialistRequestController::class, 'store'])->name('specialist-request.store');
       Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
       
       Route::get('specialists', [SpecialistController::class, 'index'])->name('specialists.index');
       Route::get('certifications', [CertificationController::class, 'index'])->name('certifications.index');
+      Route::post('specialist-requests', [SpecialistRequestController::class, 'store'])->name('specialist-request.store');
       });
 });
