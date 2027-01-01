@@ -167,6 +167,8 @@ npm run dev
 
 The frontend is configured for `http://localhost:3000`. Development API requests under `/api` are proxied to `http://127.0.0.1:8000`.
 
+For a production frontend build, set `VITE_API_URL` to the backend origin (for example, `https://asterion-nexus-1.onrender.com`). This variable is embedded at build time; add it to the frontend host's environment variables and redeploy after changing it. The local `.env` file is intentionally ignored by Git, so it will not configure a hosted build.
+
 ## Database setup
 
 The migrations create the Asterion data model, including:
@@ -236,6 +238,8 @@ docker run --rm -p 10000:10000 asterion-nexus
 ```
 
 Configure the deployment database and application variables through environment variables. Do not commit secrets or real credentials.
+
+For the Vercel frontend, set the Production environment variable `VITE_API_URL` to the backend service's public origin, without an `/api` suffix. The frontend calls API routes such as `/api/v1/login` on that origin. Redeploy the frontend after setting or changing the variable because Vite embeds it during the build. The backend currently permits cross-origin requests; if the frontend domain changes, verify browser CORS behavior after deployment.
 
 ## Assumptions and boundaries
 
