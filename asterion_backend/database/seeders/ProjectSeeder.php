@@ -15,8 +15,8 @@ class ProjectSeeder extends Seeder
     public function run(): void
     {
         $manager = User::role('project-manager')->firstOrFail();
-        $test = User::where('email', 'test@gmail.com')->firstOrFail();
-        Project::firstOrCreate(
+
+        $northQuay = Project::firstOrCreate(
             ['code' => 'NQ-204'],
             [
                 'name'        => 'North Quay Retrofit',
@@ -25,13 +25,24 @@ class ProjectSeeder extends Seeder
             ]
         );
 
-        Project::firstOrCreate(
+        $eastRiver = Project::firstOrCreate(
             ['code' => 'ER-305'],
             [
                 'name'               => 'East River Bridge',
                 'client_name'        => 'Demo Client B',
-                'project_manager_id' => $test->id,
+                'project_manager_id' => $manager->id,
             ]
         );
+
+        foreach ([$northQuay, $eastRiver] as $project) {
+            $memberIds = User::role([
+                'engineer',
+                'knowledge-steward',
+                'knowledge-reviewer',
+                'project-manager',
+            ])->pluck('id')->all();
+
+            $project->users()->syncWithoutDetaching(array_fill_keys($memberIds, ['added_by' => $manager->id]));
+        }
     }
 }

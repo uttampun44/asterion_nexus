@@ -3,59 +3,52 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
-
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
         $this->call(RoleSeeder::class);
 
-        // User::factory(10)->create();
+        $password = env('DEMO_PASSWORD', 'password123');
 
-        // $randomUsers = [
-        //     [
-        //         'name' => 'John Doe',
-        //         'email' => 'john.doe@example.com',
-        //         'password' => bcrypt('password123'),
-        //     ],
-        //     [
-        //         'name' => 'Jane Smith',
-        //         'email' => 'jane.smith@example.com',
-        //         'password' => bcrypt('password123'),
-        //     ],
-        //     [
-        //         'name' => 'Alice Johnson',
-        //         'email' => 'alice.johnson@example.com',
-        //         'password' => bcrypt('password123'),
-        //     ]
-        // ];
+        $users = [
+            'admin@asterion.local' => ['name' => 'Asterion Admin', 'role' => 'admin'],
+            'manager@asterion.local' => ['name' => 'Demo Project Manager', 'role' => 'project-manager'],
+            'engineer@asterion.local' => ['name' => 'Demo Engineer', 'role' => 'engineer'],
+            'steward@asterion.local' => ['name' => 'Demo Knowledge Steward', 'role' => 'knowledge-steward'],
+            'reviewer@asterion.local' => ['name' => 'Demo Knowledge Reviewer', 'role' => 'knowledge-reviewer'],
+        ];
 
-    //     Role::findOrCreate('admin', 'web');
+        $adminEmail = env('ADMIN_EMAIL');
+        $adminPassword = env('ADMIN_PASSWORD');
 
-    //    User::factory()->create([
-    //         'name' => 'Test',
-    //         'email' => 'test@gmail.com',
-    //     ]);
+        if ($adminEmail) {
+            $users[$adminEmail] = [
+                'name' => 'Asterion Admin',
+                'role' => 'admin',
+                'password' => $adminPassword ?: $password,
+            ];
+            unset($users['admin@asterion.local']);
+        }
 
-    //    $admin = User::factory()->create([
-    //         'name' => 'admin',
-    //         'email' => 'admin@gmail.com',
-    //         'password' => bcrypt('admin@123'),
-    //     ]);
+        foreach ($users as $email => $details) {
+            $user = User::updateOrCreate(
+                ['email' => $email],
+                [
+                    'name' => $details['name'],
+                    'password' => $details['password'] ?? $password,
+                    'email_verified_at' => now(),
+                ],
+            );
+            $user->syncRoles([$details['role']]);
+        }
 
-    //     $admin->syncRoles(['admin']);
-
-        // foreach ($randomUsers as $userData) {
-        //     User::factory()->create($userData);
-        // }
-
-         User::factory()->count(50)->create();
+        $this->call([
+            ProjectSeeder::class,
+            SpecialistSeeder::class,
+            CertificationSeeder::class,
+        ]);
     }
 }

@@ -143,6 +143,18 @@ The backend API will run at `http://127.0.0.1:8000`.
 
 If a demonstration account is required, register it through the application or create one using the project seed/factory workflow.
 
+### Demo login accounts
+
+Unless `DEMO_PASSWORD` or `ADMIN_PASSWORD` is configured, the seeded password is **`password123`**.
+
+| Role | Email | Password |
+|---|---|---|
+| Administrator | `admin@asterion.local` | `password123` |
+| Project Manager | `manager@asterion.local` | `password123` |
+| Engineer | `engineer@asterion.local` | `password123` |
+| Knowledge Steward | `steward@asterion.local` | `password123` |
+| Knowledge Reviewer | `reviewer@asterion.local` | `password123` |
+
 ### 2. Start the frontend
 
 In a second terminal:
@@ -212,7 +224,9 @@ The production build should pass. ESLint currently reports some React hook and f
 
 ## Docker deployment
 
-The backend Docker image packages Composer dependencies and frontend assets, runs migrations, optionally seeds an administrator when `ADMIN_EMAIL` and `ADMIN_PASSWORD` are supplied, and starts Laravel.
+The backend Docker image packages Composer dependencies and frontend assets, runs migrations, seeds the Asterion roles/demo users/projects/specialists, and starts Laravel. Seeding uses `updateOrCreate` and role synchronization, so restarting the container does not create duplicate seeded records.
+
+The default demo password is `password123`. Configure `DEMO_PASSWORD` to change it. To use a custom administrator, set `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the custom account is assigned the `admin` role instead of creating the default `admin@asterion.local` account.
 
 Build from the repository root:
 

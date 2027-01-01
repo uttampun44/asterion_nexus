@@ -26,4 +26,4 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 ENV PORT=10000
 EXPOSE 10000
 
-CMD ["sh", "-c", "php artisan migrate --force && if [ -n \"${ADMIN_EMAIL:-}\" ] || [ -n \"${ADMIN_PASSWORD:-}\" ]; then php artisan db:seed --class=AdminUserSeeder --force; fi && exec php artisan serve --host=0.0.0.0 --port=${PORT}"]
+CMD ["sh", "-c", "php artisan migrate --force && php artisan db:seed --class=DatabaseSeeder --force && exec php artisan serve --host=0.0.0.0 --port=${PORT}"]
